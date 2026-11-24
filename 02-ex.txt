@@ -1,0 +1,32 @@
+exercice 1 :
+
+   1 Post car on veux envoyer un prompt et non pas recevoir un message
+   2 https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
+   3 les deux entete applicative sont 
+      - Content-Type: application/json. role : indique que le corps de la requete est au format JSON
+      - x-goog-api-key: AIzaSyExempleCle123. role : transmet votre clé API personnelle pour prouver que vous avez le droit d'utiliser le service
+   4 format json
+
+exercice 2 : 
+
+   403 Forbidden : vérifier la validité de la clé d'API
+   400 Bad Request : verifier le format de la requete json et les paramètres envoyés
+   404 Not Found : vérifier le chemin d'accès a l'API et l'URL
+   429 Too Many Requests : verifier si la clé API n'as pas dépasser sa limite 
+   200 OK : rien a vérifier la requete est un succès
+
+exercice 3 :
+
+POST /v1beta/models/gemini-2.5-flash:generateContent HTTP/1.1
+Host: generativelanguage.googleapis.com
+Content-Type: application/json
+x-goog-api-key: MA_CLE_SECRETE
+
+{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [{ "text": "Qu'est-ce qu'une adresse IP ?" }]
+    }
+  ]
+}

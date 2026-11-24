@@ -1,0 +1,7 @@
+Lors de tes tests vers l'API Gemini, ton programme reçoit successivement les codes de statut suivants. Indique pour chacun la cause la plus probable et ce qu'il faut vérifier :
+
+403 Forbidden : vérifier la validité de la clé d'API
+400 Bad Request : verifier le format de la requete json et les paramètres envoyés
+404 Not Found : vérifier le chemin d'accès a l'API et l'URL
+429 Too Many Requests : verifier si la clé API n'as pas dépasser sa limite 
+200 OK : rien a vérifier la requete est un succès

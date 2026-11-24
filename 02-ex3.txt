@@ -1,0 +1,13 @@
+POST /v1beta/models/gemini-2.5-flash:generateContent HTTP/1.1
+Host: generativelanguage.googleapis.com
+Content-Type: application/json
+x-goog-api-key: MA_CLE_SECRETE
+
+{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [{ "text": "Qu'est-ce qu'une adresse IP ?" }]
+    }
+  ]
+}

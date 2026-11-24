@@ -1,0 +1,36 @@
+{
+  "systemInstruction": {
+    "parts": [
+      {
+        "text": "Réponds toujours en une seule phrase.."
+      }
+    ]
+  },
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Qu'est-ce que PHP ?"
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [
+        {
+          "text": "PHP est un langage de script côté serveur utilisé pour le développement web."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Donne un exemple d'utilisation."
+        }
+        
+      ]
+    }
+  ]
+}
