@@ -22,8 +22,6 @@ function interrogerGemini(string $prompt): string
         );
     }
 
-    
-
     $config = require $configFile;
 
     $apiKey = trim($config['gemini_api_key'] ?? '');
