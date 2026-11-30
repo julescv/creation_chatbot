@@ -3,21 +3,27 @@
 declare (strict_types = 1);
 
 require_once __DIR__ . '/gemini.php';
+require_once __DIR__ . "/vendor/autoload.php";
 
-echo "====================================\n";
-echo "      CHATBOT GEMINI EN PHP\n";
-echo "====================================\n";
-echo "Commandes disponibles :\n";
-echo "  - /nouveau : démarrer une nouvelle conversation\n";
-echo "  - quitter : terminer le programme\n\n";
-echo "  - /historique : afficher l'historique de la conversation\n";
-echo "  - /token : afficher le nombre de tokens utilisés dans la conversation\n";
+$climate = new \League\CLImate\CLImate;
+
+
+
+$climate->blue("====================================\n");
+$climate->blue("      CHATBOT GEMINI EN PHP\n");
+$climate->blue("====================================\n");
+$climate->blue("Commandes disponibles :\n");
+$climate->out("  - <green>/nouveau</green> : démarrer une nouvelle conversation\n");
+$climate->out("  - <red>/quitter</red> : terminer le programme\n");
+$climate->out("  - <blue>/historique</blue> : afficher l'historique de la conversation\n");
+$climate->out("  - <yellow>/token</yellow> : afficher le nombre de tokens utilisés dans la conversation\n");
 
 /** @var array<int, array{role: string, parts: array<int, array{text: string}>}> $historique */
 $historique = [];
 
 while (true) {
-    $saisie = readline("Vous > ");
+    $climate->inline("\n<light_blue>Vous</light_blue> > ");
+    $saisie = readline();
 
     if ($saisie === false) {
         echo "\nAu revoir !\n";
@@ -31,21 +37,30 @@ while (true) {
     }
 
     if (strtolower($prompt) === 'quitter') {
-        echo "Au revoir !\n";
+        $climate->red("\nAu revoir !\n");
         break;
     }
 
     if (strtolower($prompt) === '/nouveau') {
         $historique = [];
-        echo "\nNouvelle conversation démarrée (historique réinitialisé).\n\n";
+        $climate->green("\nNouvelle conversation démarrée (historique réinitialisé).\n\n");
         continue;
     }
 
     if (strtolower($prompt) === '/historique') {
-        echo "\nHistorique de la conversation :\n";
+        $progress = $climate->progress()->total(100);
+
+        for ($i = 0; $i <= 100; $i++) {
+        $progress->current($i);
+
+        // Simulate something happening
+        usleep(15000);
+        }
+
+        $climate->blue("\nHistorique de la conversation :\n\n");
         foreach ($historique as $message) {
 
-            echo "{$message['role']} > {$message['parts'][0]['text']}\n";
+            $climate->Magenta("{$message['role']} > {$message['parts'][0]['text']}\n");
         }
         echo "\n";
         continue;
@@ -58,7 +73,17 @@ while (true) {
                 $tokenCount += str_word_count($part['text']);
             }
         }
-        echo "\nNombre de tokens utilisés dans la conversation : {$tokenCount}\n\n";
+
+        $progress = $climate->progress()->total(100);
+
+        for ($i = 0; $i <= 100; $i++) {
+        $progress->current($i);
+
+        // Simulate something happening
+        usleep(min($tokenCount * 50, 20000));
+        }
+
+        $climate->yellow("\nNombre de tokens utilisés dans la conversation : {$tokenCount}");
         continue;
     }
 
@@ -85,9 +110,9 @@ while (true) {
             array_shift($historique);
         }
         
-        echo "\nGemini > " . $response . "\n\n";
+        $climate->out("\n<light_blue>Gemini</light_blue> > " . $response);
     } catch (Throwable $e) {
-        echo "Erreur : " . $e->getMessage() . "\n\n";
+        $climate->red("Erreur : " . $e->getMessage() . "\n\n");
     }
 }
 
