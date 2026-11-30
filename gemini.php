@@ -10,9 +10,10 @@ use GuzzleHttp\Exception\GuzzleException;
 /**
  * Envoie un prompt à Gemini et retourne la réponse textuelle.
  *
+ * @param array<int, array{role: string, parts: array<int, array{text: string}>}> $historique
  * @throws RuntimeException
  */
-function interrogerGemini(string $prompt): string
+function interrogerGemini(string $prompt, array $historique = []): string
 {
     $configFile = __DIR__ . '/config/config.local.php';
 
@@ -21,12 +22,17 @@ function interrogerGemini(string $prompt): string
             'Fichier de configuration introuvable : ' . $configFile
         );
     }
+    
 
     $config = require $configFile;
 
     $apiKey = trim($config['gemini_api_key'] ?? '');
     $model = trim($config['gemini_model'] ?? '');
-    $verify = $config['ssl_verify'] ?? true;
+    $verify = $config['ssl_ca_bundle'] ?? ($config['ssl_verify'] ?? true);
+
+    if ($verify === null) {
+        $verify = true;
+    }
 
     if ($apiKey === '') {
         throw new RuntimeException('La clé API Gemini n\'est pas configurée.');
@@ -42,6 +48,16 @@ function interrogerGemini(string $prompt): string
         'verify'   => $verify,
     ]);
 
+    $contents = $historique;
+    $contents[] = [
+        'role' => 'user',
+        'parts' => [
+            [
+                'text' => $prompt
+            ]
+        ]
+    ];
+
     $payload = [
         'systemInstruction' => [
             'parts' => [
@@ -50,15 +66,7 @@ function interrogerGemini(string $prompt): string
                 ]
             ]
         ],
-        'contents' => [
-            [
-                'parts' => [
-                    [
-                        'text' => $prompt
-                    ]
-                ]
-            ]
-        ]
+        'contents' => $contents
     ];
 
     try {
