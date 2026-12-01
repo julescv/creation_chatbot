@@ -8,12 +8,13 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 
 /**
- * Envoie un prompt à Gemini et retourne la réponse textuelle.
+ * Envoie un prompt à Gemini et retourne la réponse textuelle avec ses compteurs.
  *
  * @param array<int, array{role: string, parts: array<int, array{text: string}>}> $historique
+ * @return array{texte: string, entree: int, sortie: int, total: int}
  * @throws RuntimeException
  */
-function interrogerGemini(string $prompt, array $historique = []): string
+function interrogerGemini(string $prompt, array $historique = []): array
 {
     $configFile = __DIR__ . '/config/config.local.php';
 
@@ -118,5 +119,81 @@ function interrogerGemini(string $prompt, array $historique = []): string
         );
     }
 
-    return $texte;
+    $usage = $data['usageMetadata'] ?? [];
+
+    return [
+        'texte' => $texte,
+        'entree' => (int) ($usage['promptTokenCount'] ?? 0),
+        'sortie' => (int) ($usage['candidatesTokenCount'] ?? 0),
+        'total' => (int) ($usage['totalTokenCount'] ?? 0),
+    ];
+}
+
+
+function recupererMetadonneesModele(): array
+{
+    $configFile = __DIR__ . '/config/config.local.php';
+    if (!file_exists($configFile)) {
+        throw new RuntimeException('Fichier de configuration introuvable.');
+    }
+
+    $config = require $configFile;
+    $apiKey = trim($config['gemini_api_key'] ?? '');
+    $model = trim($config['gemini_model'] ?? '');
+    $verify = $config['ssl_ca_bundle'] ?? ($config['ssl_verify'] ?? true);
+    $verify = $verify === null ? true : $verify;
+
+    if ($apiKey === '') {
+        throw new RuntimeException('La clé API Gemini n\'est pas configurée.');
+    }
+
+    if ($model === '') {
+        throw new RuntimeException('Le modèle Gemini n\'est pas configuré.');
+    }
+
+    $client = new Client([
+        'base_uri' => 'https://generativelanguage.googleapis.com/',
+        'timeout' => 60,
+        'verify' => $verify,
+    ]);
+
+    try {
+        $response = $client->get(
+            "v1beta/models/{$model}",
+            ['headers' => ['x-goog-api-key' => $apiKey]]
+        );
+    } catch (GuzzleException $e) {
+        throw new RuntimeException(
+            'Erreur lors de la récupération du modèle : ' . $e->getMessage(),
+            0,
+            $e
+        );
+    }
+
+    try {
+        $data = json_decode(
+            (string) $response->getBody(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+    } catch (JsonException $e) {
+        throw new RuntimeException('Réponse JSON du modèle invalide.', 0, $e);
+    }
+
+    $limiteContexte = filter_var(
+        $data['inputTokenLimit'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!is_int($limiteContexte) || $limiteContexte <= 0) {
+        throw new RuntimeException(
+            'La limite de contexte du modèle est absente ou invalide.'
+        );
+    }
+
+    return [
+        'nom_modele' => $model,
+        'limite_contexte' => $limiteContexte,
+    ];
 }
